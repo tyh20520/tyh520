@@ -1,0 +1,1297 @@
+# 云端设计网站代码提取
+```html
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>云端设计 - 创意无边界</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <!-- 引入图表库 -->
+
+    <style>
+
+        /* 基础重置与全局样式 */
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+            font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+        }
+
+        :root {
+
+            --primary: #64d3b4;
+
+            --primary-dark: #4bc49f;
+
+            --primary-light: #e8f8f3;
+
+            --text-main: #2a3837;
+
+            --text-secondary: #7d8a89;
+
+            --bg-main: #f9fffe;
+
+            --bg-card: #ffffff;
+
+            --shadow-sm: 0 2px 8px rgba(100, 211, 180, 0.08);
+
+            --shadow-md: 0 4px 16px rgba(100, 211, 180, 0.12);
+
+            --shadow-lg: 0 8px 24px rgba(100, 211, 180, 0.15);
+
+            --radius-sm: 8px;
+
+            --radius-md: 12px;
+
+            --radius-lg: 20px;
+
+            --transition: all 0.3s ease;
+
+        }
+
+        body {
+
+            background-color: var(--bg-main);
+
+            color: var(--text-main);
+
+            line-height: 1.6;
+
+            overflow-x: hidden;
+
+        }
+
+        a {
+
+            text-decoration: none;
+
+            color: inherit;
+
+            transition: var(--transition);
+
+        }
+
+        /* 导航栏 - 粘性+滚动动效 */
+
+        .navbar {
+
+            position: fixed;
+
+            top: 0;
+
+            width: 100%;
+
+            background-color: var(--bg-card);
+
+            box-shadow: var(--shadow-sm);
+
+            padding: 1rem 5%;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            z-index: 999;
+
+            transition: padding 0.3s ease, background-color 0.3s ease;
+
+        }
+
+        .navbar.scrolled {
+
+            padding: 0.8rem 5%;
+
+            background-color: var(--bg-card);
+
+            box-shadow: var(--shadow-md);
+
+        }
+
+        .logo {
+
+            font-size: 1.8rem;
+
+            font-weight: 700;
+
+            color: var(--primary);
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 0.5rem;
+
+        }
+
+        .logo-icon {
+
+            width: 32px;
+
+            height: 32px;
+
+            background-color: var(--primary);
+
+            border-radius: 8px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: white;
+
+            font-size: 1rem;
+
+        }
+
+        .nav-links {
+
+            display: flex;
+
+            gap: 2.5rem;
+
+        }
+
+        .nav-links a {
+
+            font-weight: 500;
+
+            color: var(--text-secondary);
+
+            position: relative;
+
+        }
+
+        .nav-links a::after {
+
+            content: "";
+
+            position: absolute;
+
+            bottom: -4px;
+
+            left: 0;
+
+            width: 0;
+
+            height: 2px;
+
+            background-color: var(--primary);
+
+            transition: width 0.3s ease;
+
+        }
+
+        .nav-links a:hover::after,
+
+        .nav-links a.active::after {
+
+            width: 100%;
+
+        }
+
+        .nav-links a:hover {
+
+            color: var(--primary);
+
+        }
+
+        /* 容器与板块 */
+
+        .container {
+
+            max-width: 1400px;
+
+            margin: 8rem auto 0;
+
+            padding: 0 5%;
+
+        }
+
+        .section {
+
+            min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+
+            padding: 4rem 0;
+
+            opacity: 0;
+
+            transform: translateY(20px);
+
+            transition: opacity 0.8s ease, transform 0.8s ease;
+
+        }
+
+        .section.visible {
+
+            opacity: 1;
+
+            transform: translateY(0);
+
+        }
+
+        .section-header {
+
+            margin-bottom: 3rem;
+
+            text-align: left;
+
+        }
+
+        .section-header h2 {
+
+            font-size: 3rem;
+
+            margin-bottom: 1rem;
+
+            color: var(--text-main);
+
+            position: relative;
+
+            display: inline-block;
+
+        }
+
+        .section-header h2::after {
+
+            content: "";
+
+            position: absolute;
+
+            bottom: -8px;
+
+            left: 0;
+
+            width: 60px;
+
+            height: 4px;
+
+            background-color: var(--primary);
+
+            border-radius: 2px;
+
+        }
+
+        .section-header p {
+
+            font-size: 1.2rem;
+
+            color: var(--text-secondary);
+
+            max-width: 800px;
+
+        }
+
+        /* 图文布局 - 双列响应式 */
+
+        .grid-layout {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 4rem;
+
+            align-items: center;
+
+            margin: 2rem 0;
+
+        }
+
+        @media (max-width: 992px) {
+
+            .grid-layout {
+
+                grid-template-columns: 1fr;
+
+                gap: 2rem;
+
+            }
+
+        }
+
+        /* 图片容器 - 高级动效 */
+
+        .img-card {
+
+            width: 100%;
+
+            border-radius: var(--radius-lg);
+
+            overflow: hidden;
+
+            box-shadow: var(--shadow-md);
+
+            position: relative;
+
+        }
+
+        .img-card img {
+
+            width: 100%;
+
+            height: auto;
+
+            display: block;
+
+            transition: transform 0.5s ease;
+
+        }
+
+        .img-card::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+
+            left: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background: linear-gradient(45deg, rgba(100, 211, 180, 0.1), transparent);
+
+            opacity: 0;
+
+            transition: opacity 0.5s ease;
+
+        }
+
+        .img-card:hover::before {
+
+            opacity: 1;
+
+        }
+
+        .img-card:hover img {
+
+            transform: scale(1.05);
+
+        }
+
+        /* 按钮 - 渐变+动效 */
+
+        .btn {
+
+            display: inline-block;
+
+            padding: 1rem 2.5rem;
+
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+
+            color: white;
+
+            border-radius: var(--radius-sm);
+
+            font-weight: 600;
+
+            box-shadow: var(--shadow-sm);
+
+            transition: var(--transition);
+
+            border: none;
+
+            cursor: pointer;
+
+        }
+
+        .btn:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: var(--shadow-md);
+
+            background: linear-gradient(135deg, var(--primary-dark), #3aa888);
+
+        }
+
+        /* 功能卡片组件 */
+
+        .features-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 2rem;
+
+            margin: 4rem 0;
+
+        }
+
+        .feature-card {
+
+            background-color: var(--bg-card);
+
+            padding: 2rem;
+
+            border-radius: var(--radius-md);
+
+            box-shadow: var(--shadow-sm);
+
+            transition: var(--transition);
+
+            border-top: 4px solid transparent;
+
+        }
+
+        .feature-card:hover {
+
+            transform: translateY(-8px);
+
+            box-shadow: var(--shadow-lg);
+
+            border-top-color: var(--primary);
+
+        }
+
+        .feature-icon {
+
+            width: 60px;
+
+            height: 60px;
+
+            background-color: var(--primary-light);
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            margin-bottom: 1.5rem;
+
+            color: var(--primary);
+
+            font-size: 1.5rem;
+
+        }
+
+        .feature-card h3 {
+
+            font-size: 1.4rem;
+
+            margin-bottom: 1rem;
+
+            color: var(--text-main);
+
+        }
+
+        .feature-card p {
+
+            color: var(--text-secondary);
+
+            font-size: 1rem;
+
+        }
+
+        /* 数据可视化模块 */
+
+        .stats-section {
+
+            background-color: var(--primary-light);
+
+            padding: 3rem;
+
+            border-radius: var(--radius-lg);
+
+            margin: 4rem 0;
+
+        }
+
+        .stats-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(4, 1fr);
+
+            gap: 2rem;
+
+            text-align: center;
+
+            margin-bottom: 2rem;
+
+        }
+
+        .stat-item h4 {
+
+            font-size: 2.5rem;
+
+            color: var(--primary-dark);
+
+            margin-bottom: 0.5rem;
+
+        }
+
+        .stat-item p {
+
+            color: var(--text-secondary);
+
+            font-weight: 500;
+
+        }
+
+        .chart-container {
+
+            width: 100%;
+
+            height: 300px;
+
+            margin-top: 2rem;
+
+        }
+
+        /* 案例展示轮播（简化版） */
+
+        .cases-carousel {
+
+            display: flex;
+
+            gap: 2rem;
+
+            overflow-x: auto;
+
+            padding: 1rem 0 2rem;
+
+            scrollbar-width: thin;
+
+            scrollbar-color: var(--primary) transparent;
+
+        }
+
+        .cases-carousel::-webkit-scrollbar {
+
+            height: 6px;
+
+        }
+
+        .cases-carousel::-webkit-scrollbar-thumb {
+
+            background-color: var(--primary);
+
+            border-radius: 3px;
+
+        }
+
+        .case-card {
+
+            min-width: 300px;
+
+            background-color: var(--bg-card);
+
+            border-radius: var(--radius-md);
+
+            overflow: hidden;
+
+            box-shadow: var(--shadow-sm);
+
+            transition: var(--transition);
+
+        }
+
+        .case-card:hover {
+
+            transform: translateY(-5px);
+
+            box-shadow: var(--shadow-md);
+
+        }
+
+        .case-img {
+
+            width: 100%;
+
+            height: 180px;
+
+            object-fit: cover;
+
+        }
+
+        .case-content {
+
+            padding: 1.5rem;
+
+        }
+
+        .case-content h4 {
+
+            font-size: 1.2rem;
+
+            margin-bottom: 0.5rem;
+
+        }
+
+        .case-tag {
+
+            display: inline-block;
+
+            padding: 0.3rem 0.8rem;
+
+            background-color: var(--primary-light);
+
+            color: var(--primary);
+
+            border-radius: 20px;
+
+            font-size: 0.8rem;
+
+            margin-bottom: 1rem;
+
+        }
+
+        /* 响应式适配 */
+
+        @media (max-width: 992px) {
+
+            .features-grid {
+
+                grid-template-columns: repeat(2, 1fr);
+
+            }
+
+            .stats-grid {
+
+                grid-template-columns: repeat(2, 1fr);
+
+            }
+
+            .section-header h2 {
+
+                font-size: 2.5rem;
+
+            }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .nav-links {
+
+                gap: 1.5rem;
+
+            }
+
+            .features-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .stats-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .section-header h2 {
+
+                font-size: 2rem;
+
+            }
+
+            .logo {
+
+                font-size: 1.5rem;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- 导航栏 -->
+
+    <nav class="navbar" id="navbar">
+
+        <a href="#home" class="logo">
+
+            <span class="logo-icon">☁️</span>
+
+            云端设计
+
+        </a>
+
+        <div class="nav-links">
+
+            <a href="#home" class="active">首页</a>
+
+            <a href="#service">服务</a>
+
+            <a href="#features">功能</a>
+
+            <a href="#case">案例</a>
+
+            <a href="#about">关于我们</a>
+
+            <a href="https://www.figma.com" target="_blank">外部工具</a>
+
+        </div>
+
+    </nav>
+
+    <!-- 主体容器 -->
+
+    <div class="container">
+
+        <!-- 首页板块 -->
+
+        <section id="home" class="section visible">
+
+            <div class="grid-layout">
+
+                <div>
+
+                    <div class="section-header">
+
+                        <h2>云端设计</h2>
+
+                        <p>小众工作室，大牌设计力，为个体商家定制专属线上宣传方案</p>
+
+                        <p> 以技为基，助力商家线上突围</p>
+
+                    </div>
+
+                    <p style="margin-bottom: 2rem; font-size: 1.1rem;">
+
+                        无需下载安装，打开浏览器即可开启创作；团队实时协作，设计稿自动同步；海量素材库、智能排版、一键导出，让设计效率提升100%。
+
+                    </p>
+
+                    <div style="display: flex; gap: 1.5rem;">
+
+                        <a href="#service" class="btn">立即体验</a>
+
+                        <a href="#case" style="color: var(--primary); font-weight: 500;">查看案例 →</a>
+
+                    </div>
+
+                </div>
+
+                <div class="img-card">
+
+                    <img src="https://picsum.photos/id/180/800/600" alt="云端设计工作台 - 多设备同步创作">
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 服务板块 -->
+
+        <section id="service" class="section">
+
+            <div class="section-header">
+
+                <h2>核心服务</h2>
+
+                <p>覆盖设计全流程的云端解决方案，从创意构思到最终交付，一站式满足所有需求</p>
+
+            </div>
+
+            <div class="grid-layout">
+
+                <div class="img-card">
+
+                    <img src="https://picsum.photos/id/48/800/600" alt="云端协作设计 - 团队实时编辑">
+
+                </div>
+
+                <div>
+
+                    <h3 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--text-main);">全场景云端设计能力</h3>
+
+                    <ul style="list-style: none; margin-bottom: 2rem;">
+
+                        <li style="margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 1rem;">
+
+                            <span style="color: var(--primary); font-weight: 700;">✓</span>
+
+                            <span>云端原型设计：支持高保真交互原型，实时预览效果</span>
+
+                        </li>
+
+                        <li style="margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 1rem;">
+
+                            <span style="color: var(--primary); font-weight: 700;">✓</span>
+
+                            <span>团队协作：多人实时编辑，版本回溯，评论反馈一体化</span>
+
+                        </li>
+
+                        <li style="margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 1rem;">
+
+                            <span style="color: var(--primary); font-weight: 700;">✓</span>
+
+                            <span>素材库共享：百万级正版素材，团队自定义素材库</span>
+
+                        </li>
+
+                        <li style="margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 1rem;">
+
+                            <span style="color: var(--primary); font-weight: 700;">✓</span>
+
+                            <span>多格式导出：支持PSD、Figma、PDF、PNG等全格式导出</span>
+
+                        </li>
+
+                    </ul>
+
+                    <a href="#features" class="btn">查看全部功能</a>
+
+                </div>
+
+            </div>
+
+            <!-- 数据可视化模块 -->
+
+            <div class="stats-section">
+
+                <h3 style="text-align: center; font-size: 1.8rem; margin-bottom: 2rem; color: var(--text-main);">云端设计效率数据</h3>
+
+                <div class="stats-grid">
+
+                    <div class="stat-item">
+
+                        <h4>98%</h4>
+
+                        <p>用户满意度</p>
+
+                    </div>
+
+                    <div class="stat-item">
+
+                        <h4>100%</h4>
+
+                        <p>跨平台兼容</p>
+
+                    </div>
+
+                    <div class="stat-item">
+
+                        <h4>200+</h4>
+
+                        <p>支持的文件格式</p>
+
+                    </div>
+
+                    <div class="stat-item">
+
+                        <h4>50万+</h4>
+
+                        <p>累计创作作品</p>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="efficiencyChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 功能板块 -->
+
+        <section id="features" class="section">
+
+            <div class="section-header">
+
+                <h2>核心功能</h2>
+
+                <p>每一个功能都为提升设计效率而生，让创意不再被工具束缚</p>
+
+            </div>
+
+            <div class="features-grid">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">🖥️</div>
+
+                    <h3>多端同步</h3>
+
+                    <p>手机、平板、电脑无缝切换，创作进度实时同步，随时随地开启设计。</p>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">👥</div>
+
+                    <h3>实时协作</h3>
+
+                    <p>团队成员可同时编辑同一文件，评论区实时沟通，告别反复传文件。</p>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">🎨</div>
+
+                    <h3>智能排版</h3>
+
+                    <p>基于AI的智能排版建议，自动对齐、配色推荐，快速提升设计质感。</p>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">📦</div>
+
+                    <h3>素材库</h3>
+
+                    <p>内置百万级正版图片、图标、字体，支持自定义上传团队专属素材。</p>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">🔄</div>
+
+                    <h3>版本回溯</h3>
+
+                    <p>自动保存每一次修改，随时回溯任意版本，不怕误操作丢失内容。</p>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">📤</div>
+
+                    <h3>一键导出</h3>
+
+                    <p>支持多种分辨率、格式导出，可直接分享链接，无需下载文件。</p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 案例板块 -->
+
+        <section id="case" class="section">
+
+            <div class="section-header">
+
+                <h2>设计案例</h2>
+
+                <p>覆盖电商、品牌、UI/UX、新媒体等多个领域，见证云端设计的高效与优质</p>
+
+            </div>
+
+            <div class="cases-carousel">
+
+                <div class="case-card">
+
+                    <img src="https://picsum.photos/id/26/300/180" alt="电商首页设计" class="case-img">
+
+                    <div class="case-content">
+
+                        <span class="case-tag">电商设计</span>
+
+                        <h4>生鲜电商首页视觉重构</h4>
+
+                        <p>基于云端设计工具完成，72小时快速迭代，转化率提升35%。</p>
+
+                    </div>
+
+                </div>
+
+                <div class="case-card">
+
+                    <img src="https://picsum.photos/id/96/300/180" alt="APP UI设计" class="case-img">
+
+                    <div class="case-content">
+
+                        <span class="case-tag">UI/UX</span>
+
+                        <h4>出行类APP界面设计</h4>
+
+                        <p>团队实时协作，完成150+页面设计，适配多端展示。</p>
+
+                    </div>
+
+                </div>
+
+                <div class="case-card">
+
+                    <img src="https://picsum.photos/id/119/300/180" alt="品牌视觉设计" class="case-img">
+
+                    <div class="case-content">
+
+                        <span class="case-tag">品牌设计</span>
+
+                        <h4>新锐茶饮品牌VI设计</h4>
+
+                        <p>云端素材库快速调用，完成logo、包装、门店视觉全案。</p>
+
+                    </div>
+
+                </div>
+
+                <div class="case-card">
+
+                    <img src="https://picsum.photos/id/160/300/180" alt="新媒体设计" class="case-img">
+
+                    <div class="case-content">
+
+                        <span class="case-tag">新媒体</span>
+
+                        <h4>短视频封面系列设计</h4>
+
+                        <p>批量编辑功能提升效率，单日产出50+套封面模板。</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div style="margin-top: 2rem; text-align: center;">
+
+                <a href="#" class="btn">查看更多案例</a>
+
+            </div>
+
+        </section>
+
+        <!-- 关于我们板块 -->
+
+        <section id="about" class="section">
+
+            <div class="grid-layout">
+
+                <div>
+
+                    <div class="section-header">
+
+                        <h2>关于我们</h2>
+
+                        <p>一群热爱设计与技术的人，致力于打造更轻、更高效的云端设计工具</p>
+
+                    </div>
+
+                    <p style="margin-bottom: 2rem; font-size: 1.1rem;">
+
+                        云端网页设计工作室，我们是一群怀揣设计热情的萌新团队！虽然刚接触云端设计领域不久，但我们带着满满的好奇心和拼劲，把对创意的热爱揉进每一处设计细节里。这次比赛对我们而言是学习也是成长，希望能用最纯粹的想法，交出一份属于萌新的云端设计答卷
+
+                    <p style="margin-bottom: 2rem; font-size: 1.1rem;">
+
+                        我们的使命：小众工作室，大牌设计力，为个体商家定制专属线上宣传方案
+
+                    </p>
+
+                    <a href="mailto:contact@clouddesign.com" class="btn">联系我们</a>
+
+                </div>
+
+                <div class="img-card">
+
+                    <img src="https://picsum.photos/id/177/800/600" alt="云端网页设计- 技术与创意融合">
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- 脚本：动态效果 + 图表渲染 -->
+
+    <script>
+
+        // 导航栏滚动动效
+
+        window.addEventListener('scroll', function() {
+
+            const navbar = document.getElementById('navbar');
+
+            if (window.scrollY > 50) {
+
+                navbar.classList.add('scrolled');
+
+            } else {
+
+                navbar.classList.remove('scrolled');
+
+            }
+
+            // 导航栏激活状态
+
+            const sections = document.querySelectorAll('.section');
+
+            const navLinks = document.querySelectorAll('.nav-links a');
+
+            let currentSection = '';
+
+            sections.forEach(section => {
+
+                const sectionTop = section.offsetTop;
+
+                const sectionHeight = section.clientHeight;
+
+                if (window.scrollY >= sectionTop - 100) {
+
+                    currentSection = section.getAttribute('id');
+
+                }
+
+            });
+
+            navLinks.forEach(link => {
+
+                link.classList.remove('active');
+
+                if (link.getAttribute('href') === '#' + currentSection) {
+
+                    link.classList.add('active');
+
+                }
+
+            });
+
+            // 板块渐入动效
+
+            sections.forEach(section => {
+
+                const sectionTop = section.offsetTop;
+
+                const sectionBottom = sectionTop + section.clientHeight;
+
+                const windowTop = window.scrollY;
+
+                const windowBottom = windowTop + window.innerHeight;
+
+                if (windowBottom > sectionTop + 100) {
+
+                    section.classList.add('visible');
+
+                }
+
+            });
+
+        });
+
+        // 初始化图表
+
+        window.addEventListener('load', function() {
+
+            const ctx = document.getElementById('efficiencyChart').getContext('2d');
+
+            new Chart(ctx, {
+
+                type: 'line',
+
+                data: {
+
+                    labels: ['传统设计', '云端设计'],
+
+                    datasets: [{
+
+                        label: '设计效率提升(%)',
+
+                        data: [100, 210],
+
+                        backgroundColor: 'rgba(100, 211, 180, 0.2)',
+
+                        borderColor: 'rgba(100, 211, 180, 1)',
+
+                        borderWidth: 2,
+
+                        tension: 0.4
+
+                    }, {
+
+                        label: '团队协作成本降低(%)',
+
+                        data: [100, 65],
+
+                        backgroundColor: 'rgba(75, 196, 159, 0.2)',
+
+                        borderColor: 'rgba(75, 196, 159, 1)',
+
+                        borderWidth: 2,
+
+                        tension: 0.4
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            title: {
+
+                                display: true,
+
+                                text: '相对值(%)'
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+            // 触发一次滚动事件，初始化状态
+
+            window.dispatchEvent(new Event('scroll'));
+
+        });
+
+    </script>
+
+</body>
+
+</html>
